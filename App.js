@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import {
-  StyleSheet,
   Text,
   View,
   Image,
@@ -8,6 +7,8 @@ import {
   TouchableOpacity,
   Modal,
 } from "react-native";
+
+import styles from "./style";
 
 export default function App() {
   const [alcool, setAlcool] = useState("");
@@ -17,11 +18,6 @@ export default function App() {
   const [resultado, setResultado] = useState("");
 
   function calcular() {
-    if (alcool === "" || gasolina === "") {
-      alert("Preencha todos os campos!");
-      return;
-    }
-
     const res = parseFloat(alcool) / parseFloat(gasolina);
 
     if (res < 0.7) {
@@ -33,6 +29,12 @@ export default function App() {
     setModalVisible(true);
   }
 
+  function limparESair() {
+    setModalVisible(false);
+    setAlcool("");
+    setGasolina("");
+  }
+
   return (
     <View style={styles.container}>
       <View style={styles.contentArea}>
@@ -42,64 +44,54 @@ export default function App() {
 
       <View style={styles.inputsContainer}>
         <Text style={styles.textLabel}>Álcool (preço por litro):</Text>
-        <TextInput placeholder="0.00" style={styles.input} />
+        <TextInput
+          placeholder="0.00"
+          style={styles.input}
+          keyBoardType="numeric"
+          value={alcool}
+          onChangeText={(text) => setAlcool(text)}
+        />
 
         <Text style={styles.textLabel}>Gasolina (preço por litro):</Text>
-        <TextInput placeholder="0.00" style={styles.input} />
+        <TextInput
+          placeholder="0.00"
+          style={styles.input}
+          keyBoardType="numeric"
+          value={gasolina}
+          onChangeText={(text) => setGasolina(text)}
+        />
 
-        <TouchableOpacity style={styles.btnCalc} onPress={calcular}>
+        <TouchableOpacity
+          style={styles.btnCalc}
+          onPress={calcular}
+          // keyBoardType="numeric" // This property is not valid for TouchableOpacity
+        >
           <Text style={styles.btnCalcText}>Calcular</Text>
         </TouchableOpacity>
       </View>
+
+      <Modal visible={modalVisible} animationType="slide">
+        <View style={styles.modalContainer}>
+          <Image
+            source={require("./assets/gas.png")}
+            style={styles.imageModal}
+          />
+
+          <Text style={[styles.textAreaResult, { color: "#32bd39" }]}>
+            {resultado}
+          </Text>
+
+          <View style={styles.resultArea}>
+            <Text style={styles.resultTitle}>Com os preços:</Text>
+            <Text style={styles.resultValue}>Álcool: R$ {alcool}</Text>
+            <Text style={styles.resultValue}>Gasolina: R$ {gasolina}</Text>
+          </View>
+
+          <TouchableOpacity style={styles.btnreset} onPress={limparESair}>
+            <Text style={styles.btnresetText}>Calcular novamente</Text>
+          </TouchableOpacity>
+        </View>
+      </Modal>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#212121",
-  },
-  contentArea: {
-    alignItems: "center",
-    marginTop: "18%",
-  },
-  imageArea: {
-    width: 200,
-    height: 200,
-  },
-  textArea: {
-    color: "#fff",
-    fontSize: 25,
-    marginTop: 20,
-    fontWeight: "bold",
-  },
-  inputsContainer: {
-    marginTop: 24,
-    marginHorizontal: 24,
-  },
-  textLabel: {
-    color: "#E9E9E9",
-    fontWeight: "bold",
-    fontSize: 18,
-    marginBottom: 8,
-  },
-  input: {
-    backgroundColor: "#fff",
-    padding: 8,
-    borderRadius: 4,
-    marginBottom: 16,
-  },
-  btnCalc: {
-    backgroundColor: "#EF4130",
-    padding: 8,
-    borderRadius: 4,
-    marginBottom: 16,
-  },
-  btnCalcText: {
-    color: "#FFFFFF",
-    fontWeight: "bold",
-    fontSize: 18,
-    textAlign: "center",
-  },
-});
